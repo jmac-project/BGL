@@ -63,7 +63,7 @@ tr.bad td{background:var(--er2);color:var(--er)}
 .who{margin:-6px 0 12px;font-size:14px;color:var(--mu)}.who .link{padding:2px 6px;min-height:0}
 .tn{background:none;border:0;text-align:left;padding:0;color:var(--tx)}.tn b{color:var(--ac)}
 .tp{margin:-2px 0 10px;padding:8px 12px}.tp .sp{margin:4px 0;font-size:14px}
-.bdg{position:absolute;top:2px;right:calc(50% - 24px);background:var(--er);color:#fff;border-radius:10px;font-size:11px;min-width:18px;padding:0 5px;line-height:18px;text-align:center}
+.bdg{position:absolute;top:2px;right:calc(50% - 24px);background:var(--er);color:#fff;border-radius:10px;font-size:12px;min-width:18px;padding:0 5px;line-height:18px;text-align:center}
 nav button{position:relative}
 details.card{padding:0}details.card summary{padding:14px;cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between}
 details.card summary::-webkit-details-marker{display:none}details.card .in{padding:0 14px 8px}
@@ -102,9 +102,9 @@ details.card.rv{border:2px solid var(--er);background:var(--er2)}
 .tbar{display:block;height:4px;border-radius:2px;background:var(--bd);margin-top:4px;width:100%;max-width:64px;overflow:hidden}.tbar.fw{max-width:none;flex:1;margin-top:0}.tbar i{display:block;height:100%;background:var(--ac)}
 .tb{display:flex;gap:2px;height:10px;margin:8px 0 4px}.tb i{border-radius:3px;background:var(--bd)}.tb i.hi{background:var(--ac)}.tl2{display:flex;justify-content:space-between;font-size:12px;color:var(--mu)}
 .srch{position:relative;margin-bottom:12px}.srch input{width:100%;padding-left:38px;padding-right:40px}.srch .si{position:absolute;left:12px;top:13px;color:var(--mu);pointer-events:none}.srch .link{position:absolute;right:2px;top:0;font-size:22px}
-.hc.nc{color:var(--mu)}.chip .sc{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;flex:none}.chip .sc small{font-size:11px;color:var(--mu)}
+.hc.nc{color:var(--mu)}.chip .sc{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;flex:none}.chip .sc small{font-size:12px;color:var(--mu)}
 .tg{color:var(--ac);font-size:18px;line-height:1;margin-left:2px}
-</style></head><body><div id="app">Loading…</div><div id="msg"></div>
+</style></head><body><div id="app">Loading…</div><div id="msg" role="status" aria-live="polite"></div>
 <script>
 const API_URL='https://script.google.com/macros/s/AKfycbylineVYJMcLU1wJTExM8rK9xNjlXQytHZJkhMixJj4GoMLaoH0UOidElepfzLV6J2Y/exec';
 const S={code:localStorage.getItem('bgl_c')||'',player:localStorage.getItem('bgl_p')||'',pass:sessionStorage.getItem('bgl_a')||'',
@@ -143,6 +143,28 @@ const svg=k=>`<svg viewBox="0 0 24 24">${ICON[k]}</svg>`;
 const svgS=(k,n)=>`<svg viewBox="0 0 24 24" style="width:${n}px;height:${n}px;vertical-align:-3px">${ICON[k]}</svg>`;
 function flash(t,ms){const m=$('#msg');m.textContent=t;m.style.display='block';clearTimeout(flash.t);flash.t=setTimeout(()=>m.style.display='none',ms||2800)}
 
+
+function ask(m,o){return Promise.resolve(confirm(m))}
+function trapTab(e,box){if(e.key!=='Tab')return;const f=[...box.querySelectorAll('button,input,select,[tabindex="0"]')].filter(x=>!x.disabled);if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}
+const errH=()=>S.fe?`<div class="ebn" role="alert" style="width:100%;color:var(--er)"><span>${esc(S.fe)}</span><button class="link" onclick="S.fe='';render()">Dismiss</button></div>`:'';
+const errTop=()=>S.fe?`<div class="card bad ebn" role="alert"><span>${esc(S.fe)}</span><button class="link" onclick="S.fe='';render()">Dismiss</button></div>`:'';
+const sbar=(a,b,t,fn,ok)=>`<div class="sbar" style="flex-wrap:wrap">${errH()}<div style="flex:1"><b>${a}</b><small>${b}</small></div><button class="b p" ${ok?'':'disabled'} onclick="${fn}">${t}</button></div><div style="height:90px"></div>`;
+function gsb(g,gm){const n=g.rank.length,me=g.rank.indexOf(S.player),ok=n>=3&&!!gm&&me>=0,why=!gm?'Choose a game':n<3?'Rank at least 3 players':me<0?'You must be one of the players':'';return sbar(n+' ranked',ok?`You finish ${ord(me)} · <span class="gd">+${S.d.table[Math.min(me,3)][gm.tier-1]} pts</span>`:why,'Submit game','submitGame()',ok)}
+/* game picker: search + tier filter + full list */
+function gpList(){const d=S.d,m=d.me,q=(S.gpq||'').trim().toLowerCase(),f=S.gpt||0,cnt={},cc={},ids={};
+  if(m){m.slots.forEach(x=>{if(x.id)ids[x.id]=1});m.history.forEach(h=>{cnt[h.game]=(cnt[h.game]||0)+1;if(ids[h.id])cc[h.game]=(cc[h.game]||0)+1})}
+  let out='';[1,2,3,4].forEach(t=>{if(f&&f!==t)return;const l=d.games.filter(x=>x.tier===t&&x.name.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));if(!l.length)return;
+    out+=`<div class="gph"><span class="tbg">${t}</span><span class="mu">Tier ${t}</span></div>`+l.map(x=>{const n=cnt[x.name]||0,k=cc[x.name]||0;return `<button class="gpr ${S.g&&x.name===S.g.game?'on':''}" data-n="${esc(x.name)}" onclick="pickGame(this.dataset.n)"><b>${esc(x.name)}</b><small>${n?'played '+n:'not played'} <span class="dots" role="img" aria-label="${k} of 2 counting">${'●'.repeat(k)}${'○'.repeat(2-k)}</span></small></button>`}).join('')});
+  return out||'<p class="mu" style="padding:14px 4px">No games match.</p>'}
+function gpFilters(){return [[0,'All'],[1,'Tier 1'],[2,'Tier 2'],[3,'Tier 3'],[4,'Tier 4']].map(x=>`<button class="pk ${(S.gpt||0)===x[0]?'on':''}" aria-pressed="${(S.gpt||0)===x[0]}" onclick="gpT(${x[0]})">${x[1]}</button>`).join('')}
+function gpT(t){S.gpt=t;$('#gpf').innerHTML=gpFilters();$('#gpl').innerHTML=gpList()}
+function openGP(){S.gpq='';S.gpt=0;const o=document.createElement('div');o.id='gp';
+  o.innerHTML=`<div class="sh" role="dialog" aria-modal="true" aria-label="Choose a game"><div class="row sp" style="margin:0 0 8px"><h2 style="margin:0">Choose a game</h2><button class="b" onclick="closeGP()">Close</button></div><div class="srch" style="margin-bottom:8px"><span class="si">${svgS('search',18)}</span><input id="gpq" type="search" placeholder="Search games" aria-label="Search games" autocomplete="off" oninput="S.gpq=this.value;$('#gpl').innerHTML=gpList()"></div><div id="gpf" style="white-space:nowrap;overflow-x:auto">${gpFilters()}</div><div class="gpl" id="gpl">${gpList()}</div></div>`;
+  o.addEventListener('click',e=>{if(e.target===o)closeGP()});o.addEventListener('keydown',e=>trapTab(e,o));document.body.appendChild(o);$('#gpq').focus()}
+function closeGP(){const o=$('#gp');if(o)o.remove();const b=$('#gpb');if(b)b.focus()}
+function pickGame(n){S.g.game=n;closeGP();render()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#gp'))closeGP()});
+
 /* ---------- data ---------- */
 async function api(action,extra){
   const r=await fetch(API_URL,{method:'POST',body:JSON.stringify(Object.assign({code:S.code,player:S.player,pass:S.pass,action},extra||{}))});
@@ -159,10 +181,10 @@ async function load(){
   catch(e){S.err='Could not reach the server. Check your connection and the API_URL.'}
   S.busy=false;render()}
 async function act(action,extra){
-  flash('Saving…');
+  S.fe='';flash('Saving…');
   try{const r=await api(action,extra);
     if(r.dup){$('#msg').style.display='none';return r}
-    if(r.error){flash(r.error==='code'?'Access code not accepted':r.error,6000);return null}
+    if(r.error){if(r.error!=='code'&&S.tab==='log'&&!S.admin&&!S.rules){S.fe=r.error;flash('Not saved');render()}else flash(r.error==='code'?'Access code not accepted':r.error,6000);return null}
     flash('Saved');await load();return r}
   catch(e){flash('Network error');return null}}
 
@@ -177,7 +199,7 @@ function render(){
     a.innerHTML=hdr()+adminV()+(S.d.admin?navHtml([['ranking','Ranking','rank'],['entries','Entries','clip',n||''],['settings','Settings','gear']],S.atab,'goA'):'');return}
   if(!S.player){a.innerHTML=hdr()+pickV();return}
   a.innerHTML=hdr()+({progress:progV,log:logV,board:boardV})[S.tab]()+navHtml([['progress','Progress'],['log','Log'],['board','Leaderboard']],S.tab,'goT')}
-function goT(t){S.tab=t;render();scrollTo(0,0)}function goA(t){S.atab=t;S.edit=null;render();scrollTo(0,0)}
+function goT(t){S.fe='';S.tab=t;render();scrollTo(0,0)}function goA(t){S.atab=t;S.edit=null;render();scrollTo(0,0)}
 function hdr(){return `<header><h1>${LOGO(30)} Board Game League</h1><div class="row" style="flex-wrap:nowrap"><button class="ib" onclick="S.rules=!S.rules;S.admin=false;render();scrollTo(0,0)" aria-label="Rules">${svg('help')}</button><button class="ib" onclick="S.admin=!S.admin;S.rules=false;S.edit=null;render()" aria-label="Admin">${svg('lock')}</button></div></header>
   ${S.player&&!S.admin&&!S.rules?`<div class="who">Playing as <b>${esc(S.player)}</b> ${S.d&&S.d.admin?` · <button class="link" onclick="S.player='';localStorage.removeItem('bgl_p');render()">change</button>`:''}</div>`:''}${S.busy?'<div class="load"></div>':''}`}
 function codeV(){return `<div class="card"><h1>${LOGO(30)} Board Game League</h1><p class="mu">Enter the league access code to continue.</p>${S.err?`<p class="err">${esc(S.err)}</p>`:''}
@@ -201,14 +223,14 @@ function progV(){
   const bon=[['Hosting',m.hosting],['Attending',m.attending],['Teaching',m.teaching],['Learning',m.learning]];
   const ids={};m.slots.forEach(x=>{if(x.id)ids[x.id]=1});
   const t3=S.d.top3[2],gap=t3&&m.rank>3?t3.total-m.total:0;
-  let h=`<div class="card"><div class="stats"><div><div class="big">${m.total}</div><small>points</small></div><div><div class="big">#${m.rank}</div><small>rank</small></div><div><div class="big">${filled}<small>/10</small></div><small>qualifying</small></div></div>
+  let h=`<div class="card"><div class="stats"><div><div class="big gd">${m.total}</div><small>points</small></div><div><div class="big">#${m.rank}</div><small>rank</small></div><div><div class="big">${filled}<small>/10</small></div><small>qualifying</small></div></div>
    ${gap>0?`<p class="mu" style="margin:10px 0 0;text-align:center">${gap} point${gap>1?'s':''} behind 3rd place</p>`:''}
    <div class="bars">${bon.map(b=>`<div><div class="row sp" style="margin:0"><span>${b[0]}</span><span>${b[1]}/10</span></div><div class="bar"><i style="width:${b[1]*10}%"></i></div></div>`).join('')}</div>
    ${m.dom?`<p style="margin:12px 0 0"><span class="pill">${svgS('crown',14)} Dominator +5</span></p>`:''}${m.dem?`<p class="mu" style="margin:8px 0 0">Demerits −${m.dem}</p>`:''}</div>
    ${filled===10?'':`<div class="hint">${hint}</div>`}
    <div class="seg">${[['qual','Qualifying'],['games','Games'],['hist','History']].map(x=>`<button class="${S.view===x[0]?'on':''}" onclick="S.view='${x[0]}';render()">${x[1]}</button>`).join('')}</div>`;
-  if(S.view==='qual')h+=[0,1,2,3].map(t=>`<div class="tr"><div class="tn" role="button" onclick="jumpG(${t+1})"><b>Tier ${t+1} <span class="tg">›</span></b>${tp(sp(m.slots[t*2])+sp(m.slots[t*2+1]),2*mx(t))}</div>${chip(m.slots[t*2],mx(t))}${chip(m.slots[t*2+1],mx(t))}</div>`).join('')+
-    `<div class="tr"><div class="tn"><b>Any tier</b>${tp(sp(m.slots[8])+sp(m.slots[9]),2*mx(3))}</div>${chip(m.slots[8],mx(3))}${chip(m.slots[9],mx(3))}</div>`;
+  if(S.view==='qual')h+=[0,1,2,3].map(t=>`<div class="tr"><div class="tn" role="button" tabindex="0" aria-label="Tier ${t+1}, ${sp(m.slots[t*2])+sp(m.slots[t*2+1])} of ${2*mx(t)} points. Show games" onclick="jumpG(${t+1})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();jumpG(${t+1})}"><span class="tbg">${t+1}</span><small>${sp(m.slots[t*2])+sp(m.slots[t*2+1])}/${2*mx(t)}</small></div>${chip(m.slots[t*2],mx(t))}${chip(m.slots[t*2+1],mx(t))}</div>`).join('')+
+    `<div class="tr"><div class="tn" aria-label="Any tier, ${sp(m.slots[8])+sp(m.slots[9])} of ${2*mx(3)} points"><span class="tbg any">Any</span><small>${sp(m.slots[8])+sp(m.slots[9])}/${2*mx(3)}</small></div>${chip(m.slots[8],mx(3))}${chip(m.slots[9],mx(3))}</div>`;
   else if(S.view==='games')h+=gamesV(ids);
   else{
     const YR=new Set(m.history.map(x=>x.date.slice(0,4))),dl=d=>YR.size>1?fd(d):md(d);
@@ -239,12 +261,15 @@ function hintG(gm){
 
 /* ---------- leaderboard ---------- */
 const AI={'Dominator':'crown','Biggest Loser':'thumb','8th Wonder':'temple','The Enthusiast':'spark','Saltiest player':'salt','Luckiest player':'shoe',"Wolf in sheep's clothing":'mask','Negotiator':'scale','Most Fun':'smile','Strategist':'rook'};
-function tile(t,later){
-  const w=t.winners;
-  return `<div class="card tile" style="margin:0"><div style="color:var(--ac)">${svgS(AI[t.title]||'medal',34)}</div><h2 style="margin:6px 0 2px">${esc(t.title)}</h2><small>${esc(t.desc)}</small>
-   ${w&&w.length?`<div style="margin-top:10px"><b>${esc(w.join(', '))}</b></div>${t.count?`<small>${t.count} first-place finishes</small><br>`:''}<span class="pill">+${t.points} points</span>`
-    :later?`<div style="margin-top:10px"><span class="pill">+${t.points} points</span></div><div style="margin-top:6px"><small>${w?'No winner yet':'Winner revealed at the end of the league'}</small></div>`
-    :`<div style="margin-top:10px"><b>No Dominator yet</b></div>`}</div>`}
+function axT(t){S.ax=S.ax===t?'':t;render()}
+function tile(t,later,wide){
+  const w=t.winners,win=!!(w&&w.length),ic=svgS(AI[t.title]||'medal',wide?32:28),open=S.ax===t.title;
+  const info=win?`<div style="margin-top:8px"><b>${esc(w.join(', '))}</b></div>${t.count?`<div><small>${t.count} first-place finishes</small></div>`:''}`
+   :later?`<div style="margin-top:8px"><small>${w?'No winner yet':'Winner revealed at the end of the league'}</small></div>`
+   :`<div style="margin-top:8px"><b>No Dominator yet</b></div>`;
+  const pl=`<span class="pill gdp">+${t.points}${wide?' points':''}</span>`;
+  if(wide)return `<div class="card tile tw" style="margin:0"><span class="ti">${ic}</span><div class="tx"><h2>${esc(t.title)}</h2><small>${esc(t.desc)}</small>${info}</div>${pl}</div>`;
+  return `<button class="card tile tc ${open?'open':''}" aria-expanded="${open}" data-t="${esc(t.title)}" onclick="axT(this.dataset.t)"><span class="ti">${ic}</span><b>${esc(t.title)}</b>${win&&!open?`<small>${esc(w.join(', '))}</small>`:''}${open?`<small>${esc(t.desc)}</small>${info}`:''}${pl}</button>`}
 function tierB(s){const T=s.tiers||[],tot=T.reduce((a,b)=>a+b,0);if(!tot)return '';const top=T.indexOf(Math.max(...T));return `<div style="margin-top:12px;border-top:1px solid var(--bd);padding-top:10px;text-align:center"><small>Most played tier</small><br><b>Tier ${top+1}</b> <small>· ${Math.round(T[top]/tot*100)}% of plays</small><div class="tb" role="img" aria-label="Plays by tier">${T.map((n,i)=>`<i class="${i===top?'hi':''}" style="flex:${n};min-width:${n?0:3}px"></i>`).join('')}</div><div class="tl2">${T.map((n,i)=>`<span>T${i+1} ${Math.round(n/tot*100)}%</span>`).join('')}</div></div>`}
 function statsC(){const s=S.d.stats;if(!s)return '';return `<h2 class="sec">League stats</h2><div class="card"><div class="stats" style="grid-template-columns:1fr 1fr"><div><div class="big">${s.sessions}</div><small>sessions</small></div><div><div class="big">${s.plays}</div><small>games logged</small></div></div>${s.top.length?`<p style="text-align:center;margin:12px 0 0;border-top:1px solid var(--bd);padding-top:10px"><small>Most played</small><br><b>${esc(s.top.join(' & '))}</b> <small>· ${s.topN} plays</small></p>`:''}${tierB(s)}</div>`}
 function boardV(){
@@ -255,13 +280,13 @@ function boardV(){
       return `<div class="pdc"><div class="pdn">${l.map(p=>{const w=p.name.split(' ');return `<span>${p.dom?svgS('crown',14)+' ':''}<b>${esc(w[0])}</b>${w.length>1?'<br><b>'+esc(w.slice(1).join(' '))+'</b>':''}</span>`}).join('')}</div><div class="pds s${r}${r===1&&sh?' go':''}" style="height:${H}px"><span style="color:${c}">${svgS('medal',r===1?34:26)}</span><div class="big">${l[0].total}</div><small>points</small></div></div>`};
     const f=t.filter(p=>p.rank===1),s2=t.find(p=>p.rank>1),gap=f.length===1&&s2?`<p class="mu" style="text-align:center;margin:12px 0 0;font-size:14px">${esc(f[0].name.split(' ')[0])} leads by ${f[0].total-s2.total} pts</p>`:'';
     S.shimmed=true;return h+`<h2 class="sec" style="margin-top:4px">Podium</h2><div class="card"><div class="pdm">${col(2)}${col(1)}${col(3)}</div>${gap}</div>`+statsC()}
-  h+=`<h2 class="sec" style="margin-top:4px">Awarded during the league</h2><div class="top">${tile({title:'Dominator',desc:'Most first place finishes',winners:dm.count?dm.names:[],points:dm.points,count:dm.count},false)}</div>
+  h+=`<h2 class="sec" style="margin-top:4px">Awarded during the league</h2><div class="top one">${tile({title:'Dominator',desc:'Most first place finishes',winners:dm.count?dm.names:[],points:dm.points,count:dm.count},false,true)}</div>
    <h2 class="sec">Awarded at the end of the league</h2><div class="top">${d.endTiles.map(t=>tile(t,true)).join('')}</div>`;
   if(d.secretTiles.length)h+=`<h2 class="sec">Voted by the league</h2><div class="top">${d.secretTiles.map(t=>tile(t,true)).join('')}</div>`;
   return h}
 function faqV(){
   const t=S.d.table,max=2*t[0].reduce((a,b)=>a+b,0)+2*Math.max(...t[0]);
-  const sec=(ti,body,o)=>`<details class="card" ${o?'open':''}><summary><span>${ti}</span><span>›</span></summary><div class="in">${body}</div></details>`;
+  const sec=(ti,body,o)=>`<details class="card" ${o?'open':''}><summary><span>${ti}</span></summary><div class="in">${body}</div></details>`;
   const tbl=`<div class="tbl"><table><tr><th></th>${[1,2,3,4].map(x=>`<th>Tier ${x}</th>`).join('')}</tr>${['1st','2nd','3rd','4th–7th'].map((r,i)=>`<tr><td>${r}</td>${t[i].map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
   return `<h2>Rules and scoring</h2>
   ${sec('How points work',`<p>Each game result scores points based on your finishing place and the game's tier. A game needs 3 to 7 players to score, and 4th place and below all score the same.</p>${tbl}<p class="mu">To see which games are in each tier, open <a href="#" onclick="goG();return false" style="color:var(--ac)">Progress › Games</a>.</p>`,1)}
@@ -287,7 +312,7 @@ function logV(){
   const hosts=S.d.sessions.some(x=>x.hosts.includes(S.player));
   if(S.lmode==='late'&&!hosts)S.lmode='game';
   const o=[['game','Log a game'],['ses','Host']].concat(hosts?[['late','Late arrivals']]:[]);
-  let h=`<div class="seg">${o.map(x=>`<button class="${S.lmode===x[0]?'on':''}" onclick="S.lmode='${x[0]}';render()">${x[1]}</button>`).join('')}</div>`+undoV();
+  let h=`<div class="seg">${o.map(x=>`<button class="${S.lmode===x[0]?'on':''}" onclick="S.lmode='${x[0]}';render()">${x[1]}</button>`).join('')}</div>`+undoV()+(S.done?errTop():'');
   if(S.done)h+=`<div class="card ok"><b>${esc(S.done)}</b><div class="row" style="margin-top:10px"><button class="b" onclick="S.done=null;render()">Log another</button></div></div>`;
   return h+(S.lmode==='game'?gameV():S.lmode==='ses'?sesV():lateV())}
 function gameV(){
@@ -300,14 +325,14 @@ function gameV(){
   const go=[0,1,2,3].map(t=>`<optgroup label="Tier ${t+1}">${d.games.filter(x=>x.tier===t+1).sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option ${x.name===g.game?'selected':''}>${esc(x.name)}</option>`).join('')}</optgroup>`).join('');
   return `<div class="card"><h2>1 · Session and game</h2><div class="row">
    <select class="w" onchange="S.g={session:this.value,game:S.g.game,rank:[],teachers:[],learners:[]};render()">${sopt(sess,ss.id)}</select>
-   <select class="w" onchange="S.g.game=this.value;render()"><option value="">Choose game</option>${go}</select></div>${gm?hintG(gm):''}</div>
+   <button class="b w gfield" id="gpb" aria-haspopup="dialog" onclick="openGP()"><span>${gm?`<b>${esc(gm.name)}</b> <small>Tier ${gm.tier}</small>`:'Choose game'}</span><small>${gm?'Change':'Search'}</small></button></div>${gm?hintG(gm):''}</div>
   <div class="card"><h2>2 · Tap players in finishing order</h2>
    ${g.rank.map((n,i)=>`<div class="rk"><b>${ord(i)}</b><span style="flex:1">${esc(n)}</span><small>${gm&&g.rank.length>=3?'+'+S.d.table[Math.min(i,3)][gm.tier-1]+' pts':''}</small><button class="link" onclick="untap(${i})">Remove</button></div>`).join('')}
    <div style="margin-top:10px">${left.map(n=>pk(0,n,'tapP')).join('')||'<small>Everyone is ranked.</small>'}</div>
    ${g.rank.length&&g.rank.length<3?'<small>Rank at least 3 players. You must be one of them.</small>':''}</div>
   <div class="card"><h2>3 · Teaching</h2><small>Who taught the game (can be anyone at the session)</small><div style="margin-top:8px">${ppl.map(n=>pk(g.teachers.includes(n),n,'tglT')).join('')}</div></div>
   ${g.rank.length?`<div class="card"><h2>4 · Learning</h2><small>Who learned the game for the first time</small><div style="margin-top:8px">${g.rank.map(n=>pk(g.learners.includes(n),n,'tglL')).join('')}</div></div>`:''}
-  <button class="b p w" ${g.rank.length>=3&&gm?'':'disabled'} onclick="submitGame()">Submit game</button>`}
+  ${gsb(g,gm)}`}
 function tapP(n){S.g.rank.push(n);render()}
 function untap(i){const n=S.g.rank.splice(i,1)[0];S.g.learners=S.g.learners.filter(x=>x!==n);render()}
 function tglT(n){tog(S.g.teachers,n);render()}function tglL(n){tog(S.g.learners,n);render()}
@@ -315,12 +340,12 @@ async function submitGame(){
   const g=S.g,d=S.d,gm=d.games.find(x=>x.name===g.game);
   if(!gm)return flash('Choose a game');
   if(!g.rank.includes(S.player))return flash('You must be one of the players');
-  if(gm.players>0&&gm.players<100&&g.rank.length>gm.players&&!confirm(`${gm.name} is listed for ${gm.players} players but you entered ${g.rank.length}. Continue?`))return;
+  if(gm.players>0&&gm.players<100&&g.rank.length>gm.players&&!(await ask(`${gm.name} is listed for ${gm.players} players but you entered ${g.rank.length}. Continue?`,{ok:'Log it anyway',no:'Go back'})))return;
   const i=g.rank.indexOf(S.player),pts=d.table[Math.min(i,3)][gm.tier-1],body={session:g.session,game:g.game,places:g.rank,teachers:g.teachers,learners:g.learners};
   let r=await act('addPlay',body);
-  if(r&&r.dup){if(!confirm(r.dup))return;r=await act('addPlay',Object.assign({confirmDup:true},body))}
+  if(r&&r.dup){if(!(await ask(r.dup,{ok:'Log it anyway',no:'Go back'})))return;r=await act('addPlay',Object.assign({confirmDup:true},body))}
   if(r&&r.ok){S.done=`Logged: you finished ${ord(i)} in ${gm.name} (+${pts} pts)`;S.g=null;render()}}
-async function undo(kind,id){if(confirm('Undo this entry?')&&await act('undo',{kind,id}))S.done=null}
+async function undo(kind,id){if(await ask('Undo this entry?',{ok:'Undo entry'})&&await act('undo',{kind,id}))S.done=null}
 function sesV(){
   const d=S.d,p=S.player,s=S.s=S.s||{date:today(),hosts:[p],attendees:[]};
   if(!s.hosts.includes(p))s.hosts.unshift(p);
@@ -328,7 +353,7 @@ function sesV(){
   return `<div class="card"><h2>1 · Session date</h2><input type="date" max="${today()}" value="${s.date}" onchange="setSD(this.value)"></div>
   <div class="card"><h2>2 · Hosts</h2><small>You plus up to 5 more</small><div style="margin-top:8px">${d.players.map(x=>pk(s.hosts.includes(x),x,'tglH',x===p)).join('')}</div></div>
   <div class="card"><h2>3 · Attendees</h2><small>${pp(n)} · each host earns ${bn} bonus point${bn===1?'':'s'}</small><div style="margin-top:8px">${d.players.filter(x=>!s.hosts.includes(x)).map(x=>pk(s.attendees.includes(x),x,'tglA')).join('')}</div></div>
-  <button class="b p w" onclick="saveSession()">Create session</button>`}
+  ${sbar(pp(n),`${s.hosts.length} host${s.hosts.length===1?'':'s'} · each earns ${bn} bonus point${bn===1?'':'s'}`,'Create session','saveSession()',1)}`}
 function setSD(v){if(v>today()){flash('Sessions cannot be in the future');v=today()}S.s.date=v;render()}
 function tglH(n){const s=S.s;if(!s.hosts.includes(n)&&s.hosts.length>=6)return flash('Maximum 6 hosts');tog(s.hosts,n);s.attendees=s.attendees.filter(x=>x!==n);render()}
 function tglA(n){tog(S.s.attendees,n);render()}
@@ -339,7 +364,7 @@ function lateV(){
   return `<div class="card" style="margin-top:12px"><h2>1 · Session</h2><small>A session you hosted</small>
    <select class="w" style="margin:8px 0" onchange="S.late={session:this.value,add:[]};render()">${sopt(mine,ss.id)}</select></div>
    <div class="card"><h2>2 · Add late arrivals</h2><small>Who joined after it was created</small><div style="margin-top:8px">${d.players.filter(x=>!people(ss).includes(x)).map(x=>pk(l.add.includes(x),x,'tglLate')).join('')}</div>
-   <button class="b p w" style="margin-top:6px" ${l.add.length?'':'disabled'} onclick="addLate()">Add to session</button></div>`}
+   </div>${sbar(l.add.length+' selected',l.add.length?esc(l.add.join(', ')):'Select who joined late','Add arrivals','addLate()',l.add.length)}`}
 function tglLate(n){tog(S.late.add,n);render()}
 async function addLate(){if(await act('addAttendees',{session:S.late.session,add:S.late.add})){S.late=null;render()}}
 async function saveSession(){if(await act('addSession',S.s)){S.s=null;S.done='Session created. You can now log games in it.';S.lmode='game';render()}}
@@ -348,7 +373,7 @@ async function saveSession(){if(await act('addSession',S.s)){S.s=null;S.done='Se
 const ar=(nm,ac,cls)=>`<div class="ar ${cls||''}"><div class="nm">${nm}</div><div class="ac">${ac}</div></div>`;
 const AN=d=>d.allPlayers.map(p=>p.name),AP=d=>d.allPlayers.filter(p=>!p.retired).map(p=>p.name);
 const del=(t,id)=>`<button class="b s" data-t="${t}" data-id="${esc(id)}" onclick="delE(this.dataset.t,this.dataset.id)">Delete</button>`;
-function delE(t,id){const m={Sessions:'Delete this session and all its games?',Plays:'Delete this game result?',Accolades:'Remove this accolade?',Demerits:'Remove this demerit?'}[t];if(confirm(m))act('delete',{tab:t,id})}
+function delE(t,id){const m={Sessions:'Delete this session and all its games?',Plays:'Delete this game result?',Accolades:'Remove this accolade?',Demerits:'Remove this demerit?'}[t];ask(m,{ok:'Delete',danger:1}).then(y=>{if(y)act('delete',{tab:t,id})})}
 const opts=(a,id)=>`<select id="${id}">${a.map(x=>`<option>${esc(x)}</option>`).join('')}</select>`;
 const MAN_END=[['8th Wonder',8]],MAN_SEC=[['Saltiest player',4],["Wolf in sheep's clothing",5],['Luckiest player',7],['Negotiator',5],['Most Fun',5],['Strategist',5]],MAN=MAN_END.concat(MAN_SEC);
 function adminV(){
@@ -386,8 +411,8 @@ function aPlayers(){
 /* awards */
 function revCard(w,title,desc,on){
   const body=`<p class="mu" style="margin-top:0">${desc}</p>`+(on
-   ?`<button class="b w" onclick="if(confirm('Hide these accolades from players again?'))act('setReveal',{which:'${w}',on:false})">Hide again</button>`
-   :`<button class="b danger w" onclick="if(confirm('Reveal these accolades to all players now? They will see winners and points straight away and cannot unsee them.'))act('setReveal',{which:'${w}',on:true})">Reveal to players</button>`);
+   ?`<button class="b w" onclick="ask('Hide these accolades from players again?',{ok:'Hide again'}).then(y=>{if(y)act('setReveal',{which:'${w}',on:false})})">Hide again</button>`
+   :`<button class="b danger w" onclick="ask('Reveal these accolades to all players now? They will see winners and points straight away and cannot unsee them.',{ok:'Reveal to players',danger:1}).then(y=>{if(y)act('setReveal',{which:'${w}',on:true})})">Reveal to players</button>`);
   return det('r'+w,false,`<span><b>${title}</b></span><span class="pill ${on?'':'warn'}">${on?'Revealed':'Hidden'}</span>`,body)}
 function aAwards(){
   const d=S.d,AL={'Dominator':'first-place finishes','Biggest Loser':'last-place finishes','The Enthusiast':'new games'};
@@ -412,7 +437,7 @@ function aData(){return `<div class="card"><h2>Backup</h2><p class="mu">Download
   <p class="mu" style="text-align:center;font-size:13px;margin-top:16px">© 2026 XMG Projects · ${VERSION}</p>`}
 async function exportData(){try{const r=await api('export');if(r.error)return flash(r.error);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(r,null,1)],{type:'application/json'}));a.download='bgl-backup-'+today()+'.json';a.click();S.d.lastBackup=new Date().toISOString();render()}catch(e){flash('Export failed')}}
 function pickImp(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{S.imp={name:f.name,text:r.result};render()};r.readAsText(f)}
-async function doImp(){if(!confirm('Replace ALL existing data with this file? This cannot be undone.'))return;
+async function doImp(){if(!(await ask('Replace ALL existing data with this file? This cannot be undone.',{ok:'Replace all data',danger:1})))return;
   let d;try{d=JSON.parse(S.imp.text)}catch(e){return flash('That file is not valid JSON')}
   if(await act('seed',{data:d}))S.imp=null}
 
@@ -465,7 +490,7 @@ async function saveEdit(){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.code&&S.d&&!S.busy&&Date.now()-S.d._t>30000)load()});
 applyPrefs();render();load();
 </script>
-<!-- BGL v8.9 add-on (replaces the earlier v8.8 add-on block entirely: delete the old block from its first comment line to its closing script tag, then paste this in the same place). Paste this whole block after the main script has closed and before the closing body tag. Never inside the existing script.
+<!-- BGL v9.0 add-on (replaces the earlier v8.9 add-on block entirely: delete the old block from its first comment line to its closing script tag, then paste this in the same place). Paste this whole block after the main script has closed and before the closing body tag. Never inside the existing script.
      It only adds code and cannot stop the app from loading: if anything in it fails, the app carries on as before.
      Also put backroom.jpg in the same folder as index.html. -->
 <style>
@@ -489,12 +514,46 @@ button[aria-label=Admin]{display:none}[data-rank],h1 img{cursor:pointer}.pl.sm b
 .bt{background:none;border:0;padding:6px 2px;text-align:center;color:var(--tx);font-size:12px;line-height:1.25;min-height:0}
 .bt.lk .bgd{background:none;border:2px dashed var(--bd);color:var(--mu)}.bt.lk{color:var(--mu)}.gr{opacity:.45}
 .bt .cw{display:block;position:relative;width:60px;height:60px;margin:0 auto 4px}.bt .cw .bgd.sm{margin:0}
-.bt .bd{position:absolute;top:-4px;right:-8px;background:var(--ac2);color:var(--ac);font-size:11px;font-weight:600;line-height:17px;padding:0 6px;border-radius:10px;border:2px solid var(--card);box-sizing:content-box}
+.bt .bd{position:absolute;top:-4px;right:-8px;background:var(--ac2);color:var(--ac);font-size:12px;font-weight:600;line-height:17px;padding:0 6px;border-radius:10px;border:2px solid var(--card);box-sizing:content-box}
 .bt .lb{display:flex;align-items:flex-start;justify-content:center;min-height:2.5em}
 #app .hint{display:none!important}
 #dice{display:block;overflow:hidden;--ds:min(260px,34vh)}#dice .dc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);line-height:0}
 #d20h{position:absolute;left:0;right:0;top:calc(50% + var(--ds)/2 + 10px);margin:0;text-align:center;font-size:14px;color:#cdbfa6;pointer-events:none}
 .d20r{position:absolute;left:0;right:0;top:calc(50% + var(--ds)/2 + 40px);text-align:center;color:#cdbfa6;font-size:12px;pointer-events:none}.d20r div{width:90px;margin:4px auto 0;padding:3px 0;border-radius:10px;border:1px solid var(--dsb,#5a4a2a);background:var(--df,#2a2119);font-size:14px;font-weight:700;color:var(--dn,#ffd27a)}.d20r div.n{border:1.5px solid var(--dk,#e8b04a)}
+/* v9.0: look and feel */
+:root{--gd:#8a6a1c;--navh:64px}
+.card{border-radius:16px}
+:root[data-mode=dark] body{background-image:radial-gradient(520px 260px at 50% -60px,color-mix(in srgb,var(--gd) 16%,transparent),transparent);background-repeat:no-repeat}
+:root[data-mode=dark] .card{background-image:linear-gradient(rgba(255,255,255,.035),rgba(255,255,255,0))}
+.gd{color:var(--gd)!important}.rk b:first-child{color:var(--gd)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.tr{grid-template-columns:46px 1fr 1fr}
+.tn{align-items:center;text-align:center;gap:4px}.tn small{text-align:center}
+.tbg{min-width:32px;height:32px;padding:0 6px;border-radius:16px;border:1.5px solid var(--gd);background:color-mix(in srgb,var(--gd) 14%,transparent);color:var(--gd);font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center}.tbg.any{font-size:13px}
+details.card summary::after{content:"";flex:none;width:20px;height:20px;margin-left:auto;background:var(--mu);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .15s}
+details.card[open]>summary::after{transform:rotate(180deg)}
+@media(prefers-reduced-motion:reduce){details.card summary::after{transition:none}}
+nav button.on::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:28px;height:3px;border-radius:0 0 3px 3px;background:var(--ac)}
+.pk.on::before{content:"\2713";margin-right:6px;font-weight:700}
+.sbar{position:fixed;left:0;right:0;bottom:var(--navh);z-index:4;background:var(--card);border-top:1px solid var(--bd);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sbar>div{min-width:0}.sbar small{display:block}.sbar .b{flex:none;padding:8px 18px}
+.ebn{display:flex;gap:10px;align-items:flex-start}.ebn span{flex:1}
+#msg{bottom:calc(var(--navh) + 84px)}
+#gp,#ask{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:22;display:flex;align-items:flex-end;justify-content:center}
+#gp .sh{background:var(--card);border:1px solid var(--bd);border-radius:22px 22px 0 0;width:100%;max-width:720px;height:86vh;display:flex;flex-direction:column;padding:14px 14px calc(12px + env(safe-area-inset-bottom))}
+#gp .gpl{overflow-y:auto;flex:1;margin-top:6px}
+.gph{display:flex;align-items:center;gap:10px;margin:12px 0 4px;font-weight:600}
+.gpr{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 10px;border:0;border-radius:10px;background:none;text-align:left}
+.gpr.on{background:var(--ac2);outline:1.5px solid var(--ac)}.gpr.on b::after{content:" \2713"}
+.gfield{display:flex;justify-content:space-between;align-items:center;text-align:left}
+#ask{align-items:center;padding:20px;z-index:26}
+#ask .dg{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:18px;max-width:360px;width:100%}
+.top{grid-template-columns:1fr 1fr}.top.one{grid-template-columns:1fr}
+.tc{font:inherit;color:var(--tx);display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px;width:100%;margin:0;cursor:pointer;min-height:44px}
+.tc .ti,.tw .ti{color:var(--gd)}.tc b{font-size:14px}
+.tc.open{grid-column:1/-1;align-items:flex-start;text-align:left;border-color:var(--ac)}
+.tw{display:flex;gap:14px;align-items:center;text-align:left}.tw .tx{flex:1;min-width:0}.tw h2{margin:0 0 2px}
+.pill.gdp{background:color-mix(in srgb,var(--gd) 16%,transparent);color:var(--gd)}
 </style>
 <script>
 try{(function(){
@@ -563,6 +622,7 @@ function gapLine(){
  const p=document.createElement('p');p.className='mu';p.dataset.gap='1';p.style.cssText='margin:10px 0 0;text-align:center';
  p.textContent=g+' point'+(g>1?'s':'')+' behind '+ord(m.rank-2)+' place';st.insertAdjacentElement('afterend',p)}
 function fx(){
+ try{const nv=document.querySelector('nav');if(nv)document.documentElement.style.setProperty('--navh',nv.offsetHeight+'px')}catch(e){}
  if(S.doorTry&&!S.busy){S.doorTry=0;if(S.d&&S.d.admin)flash('The door opens.')}
  try{if(S.tab==='progress')document.querySelectorAll('#app .card,#app p,#app .note,#app .banner,#app .mu').forEach(e=>{if(e.isConnected&&/^\s*Still to play/i.test(e.textContent)&&e.textContent.length<400)e.remove()})}catch(e){}
  document.querySelectorAll('p.mu').forEach(e=>{if(e.textContent.indexOf('XMG Partners')>=0)e.textContent=e.textContent.replace('XMG Partners','XMG Projects')});
@@ -657,8 +717,8 @@ const AV0=adminV;adminV=function(){
 const A0=aAwards;aAwards=function(){const on=S.d.finaleOn;
  return det('fin',false,`<span><b>End of league</b></span><span class="pill ${on?'':'warn'}">${on?'Announced':'Not announced'}</span>`,`<p class="mu" style="margin-top:0">Shows every player a one-time pop-up with their final rank. The top 3 get a gold, silver or bronze trophy. Reveal accolades first if you want them counted in the final ranks.</p>`+(on?`<button class="b w" onclick="finale(false)">Hide announcement</button>`:`<button class="b danger w" onclick="finale(true)">Announce end of league</button>`))+
  det('rep',false,'<span><b>Replay pop-ups</b></span>',`<p class="mu" style="margin-top:0">Players see each achievement pop-up once. This lets them see them again, for everyone or for one player.</p><select id="rpp" class="w" style="margin-bottom:8px"><option value="">Everyone</option>${AN(S.d).map(n=>`<option>${esc(n)}</option>`).join('')}</select><button class="b w" onclick="replay()">Replay pop-ups</button>`)+A0()};
-window.finale=on=>{if(confirm(on?'Announce the end of the league to all players now?':'Hide the announcement again?'))act('setFinale',{on:on})};
-window.replay=()=>{const p=val('rpp');if(confirm(p?'Replay all pop-ups for '+p+'?':'Replay all pop-ups for everyone?'))act('resetSeen',{player:p}).then(r=>{if(r&&r.ok)LOC.clear()})};
+window.finale=on=>{ask(on?'Announce the end of the league to all players now?':'Hide the announcement again?',{ok:on?'Announce':'Hide'}).then(y=>{if(y)act('setFinale',{on:on})})};
+window.replay=()=>{const p=val('rpp');ask(p?'Replay all pop-ups for '+p+'?':'Replay all pop-ups for everyone?',{ok:'Replay'}).then(y=>{if(y)act('resetSeen',{player:p}).then(r=>{if(r&&r.ok)LOC.clear()})})};
 /* ---------- Doors: tap your rank = Backroom; press and hold ? = admin unlock; tap the BGL icon = d20 ---------- */
 let t=0,lp=0;const qb=e=>e.target.closest&&e.target.closest('button[aria-label="Rules"]');
 const toBR=()=>{S.br=1;S.rules=false;S.admin=false;render();scrollTo(0,0)},toAdm=()=>{S.admin=true;S.rules=false;S.br=0;render();scrollTo(0,0)};
@@ -670,6 +730,20 @@ document.addEventListener('click',e=>{if(lp&&qb(e)){e.stopImmediatePropagation()
  if(c.closest('h1 img')&&!$('#dice')){d20();return}
  if(c.closest('[data-rank]')&&S.d&&S.player&&!S.admin){toBR();return}
  if(S.br&&c.closest('header button'))S.br=0},true);
+/* ---------- v9.0: gold follows the dice colour; in-app confirm ---------- */
+const GOLD=[['#d6b25e','#8a6a1c'],['#e0687e','#b0283f'],['#6aa5e8','#1f5fae'],['#4fd09a','#1d7a52']];
+function setGold(){try{const r=document.documentElement,t=localStorage.getItem('bgl_th')||'system',dk=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme:dark)').matches);r.dataset.mode=dk?'dark':'light';r.style.setProperty('--gd',GOLD[DCI()][dk?0:1])}catch(e){}}
+const AP1=applyPrefs;applyPrefs=function(){AP1();setGold()};
+try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',setGold)}catch(e){}
+window.setDice=i=>{localStorage.setItem('bgl_dc',String(i));setGold();render()};
+ask=function(msg,o){o=o||{};return new Promise(res=>{const prev=document.activeElement,d=document.createElement('div');d.id='ask';
+ d.innerHTML=`<div class="dg" role="alertdialog" aria-modal="true" aria-labelledby="askm"><p id="askm" style="margin:0 0 16px">${esc(msg)}</p><div class="row" style="justify-content:flex-end"><button class="b" data-v="0">${esc(o.no||'Cancel')}</button><button class="b ${o.danger?'danger':'p'}" data-v="1">${esc(o.ok||'Continue')}</button></div></div>`;
+ const done=v=>{d.remove();document.removeEventListener('keydown',kd,true);try{prev&&prev.focus&&prev.focus()}catch(e){}res(v)},
+  kd=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();done(false)}else trapTab(e,d)};
+ d.addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b)done(b.dataset.v==='1');else if(e.target===d)done(false)});
+ document.addEventListener('keydown',kd,true);document.body.appendChild(d);d.querySelector('button[data-v="'+(o.danger?'0':'1')+'"]').focus()})};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const b=document.querySelector('#pop .pc button');if(b&&!document.querySelector('#ask'))b.click()}});
+setGold();
 try{fx()}catch(e){}
-})();}catch(e){console.error('BGL v8 add-on failed',e)}
+})();}catch(e){console.error('BGL v9 add-on failed',e)}
 </script></body></html>
