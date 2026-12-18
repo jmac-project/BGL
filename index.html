@@ -148,8 +148,8 @@ function ask(m,o){return Promise.resolve(confirm(m))}
 function trapTab(e,box){if(e.key!=='Tab')return;const f=[...box.querySelectorAll('button,input,select,[tabindex="0"]')].filter(x=>!x.disabled);if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}
 const errH=()=>S.fe?`<div class="ebn" role="alert" style="width:100%;color:var(--er)"><span>${esc(S.fe)}</span><button class="link" onclick="S.fe='';render()">Dismiss</button></div>`:'';
 const errTop=()=>S.fe?`<div class="card bad ebn" role="alert"><span>${esc(S.fe)}</span><button class="link" onclick="S.fe='';render()">Dismiss</button></div>`:'';
-const sbar=(a,b,t,fn,ok)=>`<div class="sbar" style="flex-wrap:wrap">${errH()}<div style="flex:1"><b>${a}</b><small>${b}</small></div><button class="b p" ${ok?'':'disabled'} onclick="${fn}">${t}</button></div><div style="height:90px"></div>`;
-function gsb(g,gm){const n=g.rank.length,me=g.rank.indexOf(S.player),ok=n>=3&&!!gm&&me>=0,why=!gm?'Choose a game':n<3?'Rank at least 3 players':me<0?'You must be one of the players':'';return sbar(n+' ranked',ok?`You finish ${ord(me)} · <span class="gd">+${S.d.table[Math.min(me,3)][gm.tier-1]} pts</span>`:why,'Submit game','submitGame()',ok)}
+const sbar=(a,b,t,fn,ok)=>`<div class="sbar" style="flex-wrap:wrap">${errH()}<div style="flex:1"><b>${a}</b>${b?`<small>${b}</small>`:''}</div><button class="b p" ${ok?'':'disabled'} onclick="${fn}">${t}</button></div><div style="height:90px"></div>`;
+function gsb(g,gm){const n=g.rank.length,me=g.rank.indexOf(S.player),ok=n>=3&&!!gm&&me>=0,why=!gm?'Choose a game':n<3?'Rank at least 3 players':me<0?'You must be one of the players':'';return sbar(n+' ranked',ok?`You finish ${ord(me)} · <span class="hl">+${S.d.table[Math.min(me,3)][gm.tier-1]} pts</span>`:why,'Submit game','submitGame()',ok)}
 /* game picker: search + tier filter + full list */
 function gpList(){const d=S.d,m=d.me,q=(S.gpq||'').trim().toLowerCase(),f=S.gpt||0,cnt={},cc={},ids={};
   if(m){m.slots.forEach(x=>{if(x.id)ids[x.id]=1});m.history.forEach(h=>{cnt[h.game]=(cnt[h.game]||0)+1;if(ids[h.id])cc[h.game]=(cc[h.game]||0)+1})}
@@ -223,7 +223,7 @@ function progV(){
   const bon=[['Hosting',m.hosting],['Attending',m.attending],['Teaching',m.teaching],['Learning',m.learning]];
   const ids={};m.slots.forEach(x=>{if(x.id)ids[x.id]=1});
   const t3=S.d.top3[2],gap=t3&&m.rank>3?t3.total-m.total:0;
-  let h=`<div class="card"><div class="stats"><div><div class="big gd">${m.total}</div><small>points</small></div><div><div class="big">#${m.rank}</div><small>rank</small></div><div><div class="big">${filled}<small>/10</small></div><small>qualifying</small></div></div>
+  let h=`<div class="card"><div class="stats"><div><div class="big">${m.total}</div><small>points</small></div><div data-rank="1"><div class="rk2"><div class="big">#${m.rank}</div>${wreath()}</div><small>rank</small></div><div><div class="big">${filled}<small>/10</small></div><small>qualifying</small></div></div>
    ${gap>0?`<p class="mu" style="margin:10px 0 0;text-align:center">${gap} point${gap>1?'s':''} behind 3rd place</p>`:''}
    <div class="bars">${bon.map(b=>`<div><div class="row sp" style="margin:0"><span>${b[0]}</span><span>${b[1]}/10</span></div><div class="bar"><i style="width:${b[1]*10}%"></i></div></div>`).join('')}</div>
    ${m.dom?`<p style="margin:12px 0 0"><span class="pill">${svgS('crown',14)} Dominator +5</span></p>`:''}${m.dem?`<p class="mu" style="margin:8px 0 0">Demerits −${m.dem}</p>`:''}</div>
@@ -244,6 +244,7 @@ function progV(){
     else h+=(srt==='12'?[0,1,2,3]:[3,2,1,0]).map(t=>{const l=m.history.filter(x=>x.tier===t+1).sort((a,b)=>b.pts-a.pts||b.date.localeCompare(a.date));
       return det('h'+t,true,`<span><b>Tier ${t+1}</b></span><small>${l.length} played</small>`,l.map(x=>row(x,0)).join('')||'<small>None yet.</small>')}).join('')}
   return h}
+function wreath(){let o='<svg class="wr" viewBox="-44 -40 88 80" aria-hidden="true">';for(const sd of[-1,1])for(let k=0;k<9;k++){const a=(-70+k*17)*Math.PI/180,x=sd*33*Math.cos(a),y=-33*Math.sin(a);o+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="6.2" ry="2.6" transform="rotate(${sd*(50-k*17)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`}return o+'</svg>'}
 function jumpG(t){S.view='games';[1,2,3,4].forEach(k=>S.gt['g'+k]=k===t);render();scrollTo(0,0)}
 function goG(){S.rules=false;S.tab='progress';S.view='games';render();scrollTo(0,0)}
 function gamesV(ids){
@@ -263,13 +264,13 @@ function hintG(gm){
 const AI={'Dominator':'crown','Biggest Loser':'thumb','8th Wonder':'temple','The Enthusiast':'spark','Saltiest player':'salt','Luckiest player':'shoe',"Wolf in sheep's clothing":'mask','Negotiator':'scale','Most Fun':'smile','Strategist':'rook'};
 function axT(t){S.ax=S.ax===t?'':t;render()}
 function tile(t,later,wide){
-  const w=t.winners,win=!!(w&&w.length),ic=svgS(AI[t.title]||'medal',wide?32:28),open=S.ax===t.title;
-  const info=win?`<div style="margin-top:8px"><b>${esc(w.join(', '))}</b></div>${t.count?`<div><small>${t.count} first-place finishes</small></div>`:''}`
-   :later?`<div style="margin-top:8px"><small>${w?'No winner yet':'Winner revealed at the end of the league'}</small></div>`
-   :`<div style="margin-top:8px"><b>No Dominator yet</b></div>`;
-  const pl=`<span class="pill gdp">+${t.points}${wide?' points':''}</span>`;
-  if(wide)return `<div class="card tile tw" style="margin:0"><span class="ti">${ic}</span><div class="tx"><h2>${esc(t.title)}</h2><small>${esc(t.desc)}</small>${info}</div>${pl}</div>`;
-  return `<button class="card tile tc ${open?'open':''}" aria-expanded="${open}" data-t="${esc(t.title)}" onclick="axT(this.dataset.t)"><span class="ti">${ic}</span><b>${esc(t.title)}</b>${win&&!open?`<small>${esc(w.join(', '))}</small>`:''}${open?`<small>${esc(t.desc)}</small>${info}`:''}${pl}</button>`}
+  const w=t.winners,win=!!(w&&w.length),open=!!wide||S.ax===t.title;
+  const info=win?`<span style="display:block;margin-top:8px"><b style="display:block">${esc(w.join(', '))}</b>${t.count?`<small>${t.count} first-place finishes</small>`:''}</span>`
+   :later?`<span style="display:block;margin-top:8px"><small>${w?'No winner yet':'Winner revealed at the end of the league'}</small></span>`
+   :`<span style="display:block;margin-top:8px"><b>No Dominator yet</b></span>`;
+  const ring=`<span class="ring${wide?' lg':''}">${svgS(AI[t.title]||'medal',wide?34:28)}</span>`,pl=`<span class="pill sp2">+${t.points}</span>`;
+  if(wide)return `<div class="card ar2" style="margin:0"><span class="rw">${ring}<span class="tx"><b>${esc(t.title)}</b><small>${esc(t.desc)}</small>${info}</span>${pl}</span></div>`;
+  return `<button class="card ar2 ${open?'open':''}" aria-expanded="${open}" data-t="${esc(t.title)}" onclick="axT(this.dataset.t)"><span class="rw">${ring}<span class="tx"><b>${esc(t.title)}</b>${win&&!open?`<small>${esc(w.join(', '))}</small>`:''}</span>${pl}<span class="cv"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></span>${open?`<span class="bd2"><small class="dsc">${esc(t.desc)}</small>${info}</span>`:''}</button>`}
 function tierB(s){const T=s.tiers||[],tot=T.reduce((a,b)=>a+b,0);if(!tot)return '';const top=T.indexOf(Math.max(...T));return `<div style="margin-top:12px;border-top:1px solid var(--bd);padding-top:10px;text-align:center"><small>Most played tier</small><br><b>Tier ${top+1}</b> <small>· ${Math.round(T[top]/tot*100)}% of plays</small><div class="tb" role="img" aria-label="Plays by tier">${T.map((n,i)=>`<i class="${i===top?'hi':''}" style="flex:${n};min-width:${n?0:3}px"></i>`).join('')}</div><div class="tl2">${T.map((n,i)=>`<span>T${i+1} ${Math.round(n/tot*100)}%</span>`).join('')}</div></div>`}
 function statsC(){const s=S.d.stats;if(!s)return '';return `<h2 class="sec">League stats</h2><div class="card"><div class="stats" style="grid-template-columns:1fr 1fr"><div><div class="big">${s.sessions}</div><small>sessions</small></div><div><div class="big">${s.plays}</div><small>games logged</small></div></div>${s.top.length?`<p style="text-align:center;margin:12px 0 0;border-top:1px solid var(--bd);padding-top:10px"><small>Most played</small><br><b>${esc(s.top.join(' & '))}</b> <small>· ${s.topN} plays</small></p>`:''}${tierB(s)}</div>`}
 function boardV(){
@@ -364,7 +365,7 @@ function lateV(){
   return `<div class="card" style="margin-top:12px"><h2>1 · Session</h2><small>A session you hosted</small>
    <select class="w" style="margin:8px 0" onchange="S.late={session:this.value,add:[]};render()">${sopt(mine,ss.id)}</select></div>
    <div class="card"><h2>2 · Add late arrivals</h2><small>Who joined after it was created</small><div style="margin-top:8px">${d.players.filter(x=>!people(ss).includes(x)).map(x=>pk(l.add.includes(x),x,'tglLate')).join('')}</div>
-   </div>${sbar(l.add.length+' selected',l.add.length?esc(l.add.join(', ')):'Select who joined late','Add arrivals','addLate()',l.add.length)}`}
+   </div>${sbar(l.add.length?l.add.length+' selected':'Select who joined late','','Add arrivals','addLate()',l.add.length)}`}
 function tglLate(n){tog(S.late.add,n);render()}
 async function addLate(){if(await act('addAttendees',{session:S.late.session,add:S.late.add})){S.late=null;render()}}
 async function saveSession(){if(await act('addSession',S.s)){S.s=null;S.done='Session created. You can now log games in it.';S.lmode='game';render()}}
@@ -490,7 +491,7 @@ async function saveEdit(){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.code&&S.d&&!S.busy&&Date.now()-S.d._t>30000)load()});
 applyPrefs();render();load();
 </script>
-<!-- BGL v9.0 add-on (replaces the earlier v8.9 add-on block entirely: delete the old block from its first comment line to its closing script tag, then paste this in the same place). Paste this whole block after the main script has closed and before the closing body tag. Never inside the existing script.
+<!-- BGL v9.1 add-on (replaces the earlier v8.9 add-on block entirely: delete the old block from its first comment line to its closing script tag, then paste this in the same place). Paste this whole block after the main script has closed and before the closing body tag. Never inside the existing script.
      It only adds code and cannot stop the app from loading: if anything in it fails, the app carries on as before.
      Also put backroom.jpg in the same folder as index.html. -->
 <style>
@@ -521,20 +522,21 @@ button[aria-label=Admin]{display:none}[data-rank],h1 img{cursor:pointer}.pl.sm b
 #d20h{position:absolute;left:0;right:0;top:calc(50% + var(--ds)/2 + 10px);margin:0;text-align:center;font-size:14px;color:#cdbfa6;pointer-events:none}
 .d20r{position:absolute;left:0;right:0;top:calc(50% + var(--ds)/2 + 40px);text-align:center;color:#cdbfa6;font-size:12px;pointer-events:none}.d20r div{width:90px;margin:4px auto 0;padding:3px 0;border-radius:10px;border:1px solid var(--dsb,#5a4a2a);background:var(--df,#2a2119);font-size:14px;font-weight:700;color:var(--dn,#ffd27a)}.d20r div.n{border:1.5px solid var(--dk,#e8b04a)}
 /* v9.0: look and feel */
-:root{--gd:#8a6a1c;--navh:64px}
+:root{--sec:#80652a;--secon:#fff;--navh:64px}
 .card{border-radius:16px}
-:root[data-mode=dark] body{background-image:radial-gradient(520px 260px at 50% -60px,color-mix(in srgb,var(--gd) 16%,transparent),transparent);background-repeat:no-repeat}
-:root[data-mode=dark] .card{background-image:linear-gradient(rgba(255,255,255,.035),rgba(255,255,255,0))}
-.gd{color:var(--gd)!important}.rk b:first-child{color:var(--gd)}
+.hl{color:var(--sec)!important}.rk b:first-child{color:var(--sec)}
+.b.p{background:var(--sec);border-color:var(--sec);color:var(--secon)}.b.p:disabled{opacity:.45}
+.bar i{background:linear-gradient(90deg,var(--ac),var(--sec))}.stats{align-items:center}
+.rk2{position:relative;height:64px;display:grid;place-items:center;margin-bottom:6px}.rk2 .big{position:relative;z-index:1}.rk2 svg.wr{position:absolute;left:50%;top:50%;width:92px;height:84px;transform:translate(-50%,-50%);fill:var(--sec);stroke:none}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .tr{grid-template-columns:46px 1fr 1fr}
 .tn{align-items:center;text-align:center;gap:4px}.tn small{text-align:center}
-.tbg{min-width:32px;height:32px;padding:0 6px;border-radius:16px;border:1.5px solid var(--gd);background:color-mix(in srgb,var(--gd) 14%,transparent);color:var(--gd);font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center}.tbg.any{font-size:13px}
+.tbg{min-width:32px;height:32px;padding:0 6px;border-radius:16px;border:1.5px solid var(--sec);background:color-mix(in srgb,var(--sec) 14%,transparent);color:var(--sec);font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center}.tbg.any{font-size:13px}
 details.card summary::after{content:"";flex:none;width:20px;height:20px;margin-left:auto;background:var(--mu);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .15s}
 details.card[open]>summary::after{transform:rotate(180deg)}
 @media(prefers-reduced-motion:reduce){details.card summary::after{transition:none}}
 nav button.on::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:28px;height:3px;border-radius:0 0 3px 3px;background:var(--ac)}
-.pk.on::before{content:"\2713";margin-right:6px;font-weight:700}
+.pk.on{font-weight:700}
 .sbar{position:fixed;left:0;right:0;bottom:var(--navh);z-index:4;background:var(--card);border-top:1px solid var(--bd);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .sbar>div{min-width:0}.sbar small{display:block}.sbar .b{flex:none;padding:8px 18px}
 .ebn{display:flex;gap:10px;align-items:flex-start}.ebn span{flex:1}
@@ -544,16 +546,17 @@ nav button.on::before{content:"";position:absolute;top:0;left:50%;transform:tran
 #gp .gpl{overflow-y:auto;flex:1;margin-top:6px}
 .gph{display:flex;align-items:center;gap:10px;margin:12px 0 4px;font-weight:600}
 .gpr{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 10px;border:0;border-radius:10px;background:none;text-align:left}
-.gpr.on{background:var(--ac2);outline:1.5px solid var(--ac)}.gpr.on b::after{content:" \2713"}
+.gpr.on{background:var(--ac2);outline:1.5px solid var(--ac)}
 .gfield{display:flex;justify-content:space-between;align-items:center;text-align:left}
 #ask{align-items:center;padding:20px;z-index:26}
 #ask .dg{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:18px;max-width:360px;width:100%}
-.top{grid-template-columns:1fr 1fr}.top.one{grid-template-columns:1fr}
-.tc{font:inherit;color:var(--tx);display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px;width:100%;margin:0;cursor:pointer;min-height:44px}
-.tc .ti,.tw .ti{color:var(--gd)}.tc b{font-size:14px}
-.tc.open{grid-column:1/-1;align-items:flex-start;text-align:left;border-color:var(--ac)}
-.tw{display:flex;gap:14px;align-items:center;text-align:left}.tw .tx{flex:1;min-width:0}.tw h2{margin:0 0 2px}
-.pill.gdp{background:color-mix(in srgb,var(--gd) 16%,transparent);color:var(--gd)}
+.top{grid-template-columns:1fr;gap:8px}
+.top .ar2{display:block;width:100%;text-align:left;font:inherit;color:var(--tx);padding:12px 14px;margin:0;cursor:pointer;min-height:44px}
+.rw{display:flex;align-items:center;gap:14px}.rw .tx{flex:1;min-width:0;display:block}.tx b{display:block;font-size:16px;color:var(--tx)}.tx small{display:block}
+.ring{width:52px;height:52px;border-radius:50%;border:1.5px solid var(--sec);background:color-mix(in srgb,var(--sec) 12%,transparent);color:var(--sec);display:grid;place-items:center;flex:none}.ring.lg{width:60px;height:60px}
+.pill.sp2{background:color-mix(in srgb,var(--sec) 16%,transparent);color:var(--sec);font-size:13px;font-weight:700}
+.cv{display:flex;color:var(--mu);transition:transform .15s}.cv svg{width:20px;height:20px}.ar2.open .cv{transform:rotate(180deg)}
+.bd2{display:block;margin-top:10px;padding-top:10px;border-top:1px solid var(--bd)}.bd2 .dsc{font-size:14px}
 </style>
 <script>
 try{(function(){
@@ -677,9 +680,9 @@ const prow=(l,c,last)=>`<div class="row sp" style="margin:0;min-height:52px${las
 prefV=function(){const th=localStorage.getItem('bgl_th')||'system',ac=localStorage.getItem('bgl_ac')||'sage';
  const mode=`<span class="pl sm" style="margin:0">${[['light','Light'],['dark','Dark'],['system','System']].map(x=>`<button class="${th===x[0]?'on':''}" onclick="setPref('bgl_th','${x[0]}')">${x[1]}</button>`).join('')}</span>`;
  const sws=[['sage','Sage','#2f5d50'],['blue','Cornflower','#35618f'],['terracotta','Terracotta','#9c4a2f'],['plum','Plum','#6a4c7d']].map(x=>`<button aria-label="${x[1]}" aria-pressed="${ac===x[0]}" style="width:28px;height:28px;min-height:28px;border-radius:50%;border:2px solid var(--card);background:${x[2]};padding:0;${ac===x[0]?'box-shadow:0 0 0 2px var(--tx)':''}" onclick="setPref('bgl_ac','${x[0]}')"></button>`).join('');
- const dws=DICE.map((x,i)=>`<button aria-label="${x[0]}" aria-pressed="${DCI()===i}" style="width:28px;height:28px;min-height:28px;border-radius:50%;border:2px solid var(--card);background:${x[1]};padding:0;box-shadow:inset 0 0 0 3px ${x[2]}${DCI()===i?',0 0 0 2px var(--tx)':''}" onclick="setDice(${i})"></button>`).join('');
+ const dws=DICE.map((x,i)=>`<button aria-label="${x[0]}" aria-pressed="${DCI()===i}" style="width:28px;height:28px;min-height:28px;border-radius:50%;border:2px solid var(--card);background:${x[1]};padding:0;box-shadow:inset 0 0 0 3px ${x[2]}${DCI()===i?',0 0 0 2px var(--tx)':''}" onclick="setDice(${i})"></button>`).join(''),secs=secSwatches();
  return `<div class="card" style="padding:10px 14px 2px"><small style="letter-spacing:.08em;text-transform:uppercase">Appearance</small>`+
-  prow('Mode',mode)+prow('Accent colour',`<span class="row" style="gap:10px;flex-wrap:nowrap">${sws}</span>`)+prow('Dice colour',`<span class="row" style="gap:10px;flex-wrap:nowrap">${dws}</span>`)+prow('Flourish',sw(fl(),`setFl('${fl()?'off':'on'}')`),1)+`</div><div class="card" style="padding:10px 14px 2px"><small style="letter-spacing:.08em;text-transform:uppercase">Audio and feedback</small>`+prow('Sound',sw(SND(),`setSnd('${SND()?'off':'on'}')`))+prow('Vibration',sw(VIB(),`setVib('${VIB()?'off':'on'}')`),1)+`</div>`+
+  prow('Mode',mode)+prow('Primary colour',`<span class="row" style="gap:10px;flex-wrap:nowrap">${sws}</span>`)+prow('Secondary colour<br><small>Matches your primary</small>',`<span class="row" style="gap:10px;flex-wrap:nowrap">${secs}</span>`)+prow('Dice colour<br><small>Only used for the d20</small>',`<span class="row" style="gap:10px;flex-wrap:nowrap">${dws}</span>`)+prow('Flourish',sw(fl(),`setFl('${fl()?'off':'on'}')`),1)+`</div><div class="card" style="padding:10px 14px 2px"><small style="letter-spacing:.08em;text-transform:uppercase">Audio and feedback</small>`+prow('Sound',sw(SND(),`setSnd('${SND()?'off':'on'}')`))+prow('Vibration',sw(VIB(),`setVib('${VIB()?'off':'on'}')`),1)+`</div>`+
   (S.player?`<div class="card"><h2>Player</h2><p style="margin:0 0 10px">Playing as <b>${esc(S.player)}</b></p><button class="b w" onclick="S.player='';localStorage.removeItem('bgl_p');S.rules=false;render()">Change player</button></div>`:'')};
 window.setFl=v=>{localStorage.setItem('bgl_fl',v);render()};
 window.setSnd=v=>{localStorage.setItem('bgl_snd',v);render()};
@@ -730,12 +733,17 @@ document.addEventListener('click',e=>{if(lp&&qb(e)){e.stopImmediatePropagation()
  if(c.closest('h1 img')&&!$('#dice')){d20();return}
  if(c.closest('[data-rank]')&&S.d&&S.player&&!S.admin){toBR();return}
  if(S.br&&c.closest('header button'))S.br=0},true);
-/* ---------- v9.0: gold follows the dice colour; in-app confirm ---------- */
-const GOLD=[['#d6b25e','#8a6a1c'],['#e0687e','#b0283f'],['#6aa5e8','#1f5fae'],['#4fd09a','#1d7a52']];
-function setGold(){try{const r=document.documentElement,t=localStorage.getItem('bgl_th')||'system',dk=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme:dark)').matches);r.dataset.mode=dk?'dark':'light';r.style.setProperty('--gd',GOLD[DCI()][dk?0:1])}catch(e){}}
-const AP1=applyPrefs;applyPrefs=function(){AP1();setGold()};
-try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',setGold)}catch(e){}
-window.setDice=i=>{localStorage.setItem('bgl_dc',String(i));setGold();render()};
+/* ---------- v9.1: primary / secondary colours (dice colour is separate); in-app confirm ---------- */
+const SECS={wheat:['#d9c48e','#80652a','Wheat'],copper:['#d39a74','#9a5a33','Copper'],lavender:['#b9a8dc','#6a4fa0','Lavender'],clay:['#d19a86','#a05a45','Clay'],mint:['#8fc7b0','#2f7a5f','Mint'],mist:['#9db4d6','#3f5f93','Mist blue'],peach:['#e2ae8c','#a85d2c','Peach']};
+const SETS={sage:['wheat','copper','lavender'],blue:['wheat','clay','mint'],terracotta:['mint','mist','wheat'],plum:['wheat','mint','peach']};
+const curAc=()=>{const a=localStorage.getItem('bgl_ac')||'sage';return SETS[a]?a:'sage'};
+const isDk=()=>{const t=localStorage.getItem('bgl_th')||'system';return t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme:dark)').matches)};
+const secKey=()=>{const l=SETS[curAc()],k=localStorage.getItem('bgl_sc');return l.indexOf(k)>=0?k:l[0]};
+function setColours(){try{const r=document.documentElement,dk=isDk();r.dataset.mode=dk?'dark':'light';r.style.setProperty('--sec',SECS[secKey()][dk?0:1]);r.style.setProperty('--secon',dk?'#1d1a10':'#fff')}catch(e){}}
+const AP1=applyPrefs;applyPrefs=function(){AP1();setColours()};
+try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',setColours)}catch(e){}
+window.setSec=k=>{localStorage.setItem('bgl_sc',k);setColours();render()};
+const secSwatches=()=>{const cur=secKey(),dk=isDk();return SETS[curAc()].map(k=>`<button aria-label="${SECS[k][2]}" aria-pressed="${cur===k}" style="width:28px;height:28px;min-height:28px;border-radius:50%;border:2px solid var(--card);background:${SECS[k][dk?0:1]};padding:0;${cur===k?'box-shadow:0 0 0 2px var(--tx)':''}" onclick="setSec('${k}')"></button>`).join('')};
 ask=function(msg,o){o=o||{};return new Promise(res=>{const prev=document.activeElement,d=document.createElement('div');d.id='ask';
  d.innerHTML=`<div class="dg" role="alertdialog" aria-modal="true" aria-labelledby="askm"><p id="askm" style="margin:0 0 16px">${esc(msg)}</p><div class="row" style="justify-content:flex-end"><button class="b" data-v="0">${esc(o.no||'Cancel')}</button><button class="b ${o.danger?'danger':'p'}" data-v="1">${esc(o.ok||'Continue')}</button></div></div>`;
  const done=v=>{d.remove();document.removeEventListener('keydown',kd,true);try{prev&&prev.focus&&prev.focus()}catch(e){}res(v)},
@@ -743,7 +751,7 @@ ask=function(msg,o){o=o||{};return new Promise(res=>{const prev=document.activeE
  d.addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b)done(b.dataset.v==='1');else if(e.target===d)done(false)});
  document.addEventListener('keydown',kd,true);document.body.appendChild(d);d.querySelector('button[data-v="'+(o.danger?'0':'1')+'"]').focus()})};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const b=document.querySelector('#pop .pc button');if(b&&!document.querySelector('#ask'))b.click()}});
-setGold();
+setColours();
 try{fx()}catch(e){}
 })();}catch(e){console.error('BGL v9 add-on failed',e)}
 </script></body></html>
