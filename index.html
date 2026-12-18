@@ -99,7 +99,7 @@ details.card.rv{border:2px solid var(--er);background:var(--er2)}
 @keyframes shm{to{transform:translateX(130%)}}@media(prefers-reduced-motion:reduce){.pds.go::after{display:none}}
 .pds .big{font-size:22px;color:var(--tx)}.pds.s1 .big{font-size:26px}
 .hrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.hrow .pl{margin:0}
-.tbar{display:block;height:4px;border-radius:2px;background:var(--bd);margin-top:4px;width:100%;max-width:64px;overflow:hidden}.tbar.fw{max-width:none;flex:1;margin-top:0}.tbar i{display:block;height:100%;background:var(--ac)}
+.tbar{display:block;height:4px;border-radius:2px;background:var(--bd);margin-top:4px;width:100%;max-width:64px;overflow:hidden}.tbar.fw{max-width:none;flex:1;margin-top:0}.tbar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--sec))}
 .tb{display:flex;gap:2px;height:10px;margin:8px 0 4px}.tb i{border-radius:3px;background:var(--bd)}.tb i.hi{background:var(--ac)}.tl2{display:flex;justify-content:space-between;font-size:12px;color:var(--mu)}
 .srch{position:relative;margin-bottom:12px}.srch input{width:100%;padding-left:38px;padding-right:40px}.srch .si{position:absolute;left:12px;top:13px;color:var(--mu);pointer-events:none}.srch .link{position:absolute;right:2px;top:0;font-size:22px}
 .hc.nc{color:var(--mu)}.chip .sc{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;flex:none}.chip .sc small{font-size:12px;color:var(--mu)}
@@ -223,7 +223,7 @@ function progV(){
   const bon=[['Hosting',m.hosting],['Attending',m.attending],['Teaching',m.teaching],['Learning',m.learning]];
   const ids={};m.slots.forEach(x=>{if(x.id)ids[x.id]=1});
   const t3=S.d.top3[2],gap=t3&&m.rank>3?t3.total-m.total:0;
-  let h=`<div class="card"><div class="stats"><div><div class="big">${m.total}</div><small>points</small></div><div data-rank="1"><div class="rk2"><div class="big">#${m.rank}</div>${wreath()}</div><small>rank</small></div><div><div class="big">${filled}<small>/10</small></div><small>qualifying</small></div></div>
+  let h=`<div class="card"><div class="stats"><div><div class="big">${m.total}</div><small>points</small></div><div data-rank="1" class="rkc"><div class="big">#${m.rank}</div><small>rank</small>${wreath()}</div><div><div class="big">${filled}<small>/10</small></div><small>qualifying</small></div></div>
    ${gap>0?`<p class="mu" style="margin:10px 0 0;text-align:center">${gap} point${gap>1?'s':''} behind 3rd place</p>`:''}
    <div class="bars">${bon.map(b=>`<div><div class="row sp" style="margin:0"><span>${b[0]}</span><span>${b[1]}/10</span></div><div class="bar"><i style="width:${b[1]*10}%"></i></div></div>`).join('')}</div>
    ${m.dom?`<p style="margin:12px 0 0"><span class="pill">${svgS('crown',14)} Dominator +5</span></p>`:''}${m.dem?`<p class="mu" style="margin:8px 0 0">Demerits −${m.dem}</p>`:''}</div>
@@ -244,7 +244,12 @@ function progV(){
     else h+=(srt==='12'?[0,1,2,3]:[3,2,1,0]).map(t=>{const l=m.history.filter(x=>x.tier===t+1).sort((a,b)=>b.pts-a.pts||b.date.localeCompare(a.date));
       return det('h'+t,true,`<span><b>Tier ${t+1}</b></span><small>${l.length} played</small>`,l.map(x=>row(x,0)).join('')||'<small>None yet.</small>')}).join('')}
   return h}
-function wreath(){let o='<svg class="wr" viewBox="-44 -40 88 80" aria-hidden="true">';for(const sd of[-1,1])for(let k=0;k<9;k++){const a=(-70+k*17)*Math.PI/180,x=sd*33*Math.cos(a),y=-33*Math.sin(a);o+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="6.2" ry="2.6" transform="rotate(${sd*(50-k*17)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`}return o+'</svg>'}
+function wreath(){const R=40,L='M0 0C3.5 -3.4 10 -3.4 14 0C10 3.4 3.5 3.4 0 0Z',P=t=>{const a=t*Math.PI/180;return[R*Math.cos(a),R*Math.sin(a)]},T=t=>{const a=t*Math.PI/180;return Math.atan2(-Math.cos(a),Math.sin(a))*180/Math.PI},f=v=>v.toFixed(1);
+  const st=sd=>{const t0=80,t1=-30;let d='';for(let i=0;i<=30;i++){const p=P(t0+(t1-t0)*i/30);d+=(i?'L':'M')+f(sd*p[0])+' '+f(p[1])+' '}
+   let o=`<path d="${d}" fill="none" stroke="var(--sec)" stroke-width="1.3" stroke-linecap="round"/>`;
+   for(let k=0;k<7;k++){const t=.1+k*(.87-.1)/6,th=t0+(t1-t0)*t,p=P(th);let ph=T(th);if(sd<0)ph=180-ph;const sc=.85-.27*t;for(const s2 of[-1,1])o+=`<path d="${L}" transform="translate(${f(sd*p[0])} ${f(p[1])}) rotate(${Math.round(ph+s2*36)}) scale(${sc.toFixed(2)})"/>`}
+   const p=P(t1);let ph=T(t1);if(sd<0)ph=180-ph;return o+`<path d="${L}" transform="translate(${f(sd*p[0])} ${f(p[1])}) rotate(${Math.round(ph)}) scale(.7)"/>`};
+  return `<svg class="wr" viewBox="-60 -56 120 112" aria-hidden="true">${st(-1)}${st(1)}</svg>`}
 function jumpG(t){S.view='games';[1,2,3,4].forEach(k=>S.gt['g'+k]=k===t);render();scrollTo(0,0)}
 function goG(){S.rules=false;S.tab='progress';S.view='games';render();scrollTo(0,0)}
 function gamesV(ids){
@@ -491,7 +496,7 @@ async function saveEdit(){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.code&&S.d&&!S.busy&&Date.now()-S.d._t>30000)load()});
 applyPrefs();render();load();
 </script>
-<!-- BGL v9.1 add-on (replaces the earlier v8.9 add-on block entirely: delete the old block from its first comment line to its closing script tag, then paste this in the same place). Paste this whole block after the main script has closed and before the closing body tag. Never inside the existing script.
+<!-- BGL v9.2 add-on (replaces the earlier v8.9 add-on block entirely: delete the old block from its first comment line to its closing script tag, then paste this in the same place). Paste this whole block after the main script has closed and before the closing body tag. Never inside the existing script.
      It only adds code and cannot stop the app from loading: if anything in it fails, the app carries on as before.
      Also put backroom.jpg in the same folder as index.html. -->
 <style>
@@ -527,7 +532,7 @@ button[aria-label=Admin]{display:none}[data-rank],h1 img{cursor:pointer}.pl.sm b
 .hl{color:var(--sec)!important}.rk b:first-child{color:var(--sec)}
 .b.p{background:var(--sec);border-color:var(--sec);color:var(--secon)}.b.p:disabled{opacity:.45}
 .bar i{background:linear-gradient(90deg,var(--ac),var(--sec))}.stats{align-items:center}
-.rk2{position:relative;height:64px;display:grid;place-items:center;margin-bottom:6px}.rk2 .big{position:relative;z-index:1}.rk2 svg.wr{position:absolute;left:50%;top:50%;width:92px;height:84px;transform:translate(-50%,-50%);fill:var(--sec);stroke:none}
+.rkc{position:relative;height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center}.rkc>*{position:relative}.rkc svg.wr{position:absolute;left:50%;top:50%;width:120px;height:112px;transform:translate(-50%,-50%);fill:var(--sec);stroke:none;overflow:visible}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .tr{grid-template-columns:46px 1fr 1fr}
 .tn{align-items:center;text-align:center;gap:4px}.tn small{text-align:center}
