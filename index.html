@@ -158,12 +158,12 @@ function gpList(){const d=S.d,m=d.me,q=(S.gpq||'').trim().toLowerCase(),f=S.gpt|
   return out||'<p class="mu" style="padding:14px 4px">No games match.</p>'}
 function gpFilters(){return [[0,'All'],[1,'Tier 1'],[2,'Tier 2'],[3,'Tier 3'],[4,'Tier 4']].map(x=>`<button class="pk ${(S.gpt||0)===x[0]?'on':''}" aria-pressed="${(S.gpt||0)===x[0]}" onclick="gpT(${x[0]})">${x[1]}</button>`).join('')}
 function gpT(t){S.gpt=t;$('#gpf').innerHTML=gpFilters();$('#gpl').innerHTML=gpList()}
-function openGP(){S.gpq='';S.gpt=0;const o=document.createElement('div');o.id='gp';
+function openGP(){S.gpq='';S.gpt=0;const o=document.createElement('div');o.id='gpick';
   o.innerHTML=`<div class="sh" role="dialog" aria-modal="true" aria-label="Choose a game"><div class="row sp" style="margin:0 0 8px"><h2 style="margin:0">Choose a game</h2><button class="b" onclick="closeGP()">Close</button></div><div class="srch" style="margin-bottom:8px"><span class="si">${svgS('search',18)}</span><input id="gpq" type="search" placeholder="Search games" aria-label="Search games" autocomplete="off" oninput="S.gpq=this.value;$('#gpl').innerHTML=gpList()"></div><div id="gpf" style="white-space:nowrap;overflow-x:auto">${gpFilters()}</div><div class="gpl" id="gpl">${gpList()}</div></div>`;
   o.addEventListener('click',e=>{if(e.target===o)closeGP()});o.addEventListener('keydown',e=>trapTab(e,o));document.body.appendChild(o);$('#gpq').focus()}
-function closeGP(){const o=$('#gp');if(o)o.remove();const b=$('#gpb');if(b)b.focus()}
+function closeGP(){const o=$('#gpick');if(o)o.remove();const b=$('#gpb');if(b)b.focus()}
 function pickGame(n){S.g.game=n;closeGP();render()}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#gp'))closeGP()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#gpick'))closeGP()});
 
 /* ---------- data ---------- */
 async function api(action,extra){
@@ -269,13 +269,10 @@ function hintG(gm){
 const AI={'Dominator':'crown','Biggest Loser':'thumb','8th Wonder':'temple','The Enthusiast':'spark','Saltiest player':'salt','Luckiest player':'shoe',"Wolf in sheep's clothing":'mask','Negotiator':'scale','Most Fun':'smile','Strategist':'rook'};
 function axT(t){S.ax=S.ax===t?'':t;render()}
 function tile(t,later,wide){
-  const w=t.winners,win=!!(w&&w.length),open=!!wide||S.ax===t.title;
-  const info=win?`<span style="display:block;margin-top:8px"><b style="display:block">${esc(w.join(', '))}</b>${t.count?`<small>${t.count} first-place finishes</small>`:''}</span>`
-   :later?`<span style="display:block;margin-top:8px"><small>${w?'No winner yet':'Winner revealed at the end of the league'}</small></span>`
-   :`<span style="display:block;margin-top:8px"><b>No Dominator yet</b></span>`;
-  const ring=`<span class="ring${wide?' lg':''}">${svgS(AI[t.title]||'medal',wide?34:28)}</span>`,pl=`<span class="pill sp2">+${t.points}</span>`;
-  if(wide)return `<div class="card ar2" style="margin:0"><span class="rw">${ring}<span class="tx"><b>${esc(t.title)}</b><small>${esc(t.desc)}</small>${info}</span>${pl}</span></div>`;
-  return `<button class="card ar2 ${open?'open':''}" aria-expanded="${open}" data-t="${esc(t.title)}" onclick="axT(this.dataset.t)"><span class="rw">${ring}<span class="tx"><b>${esc(t.title)}</b>${win&&!open?`<small>${esc(w.join(', '))}</small>`:''}</span>${pl}<span class="cv"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></span>${open?`<span class="bd2"><small class="dsc">${esc(t.desc)}</small>${info}</span>`:''}</button>`}
+  const w=t.winners,win=!!(w&&w.length),open=S.ax===t.title;
+  const sub=win?`<span class="wn">${esc(w.join(', '))}</span>${t.count?`<small>${t.count} first-place finishes</small>`:''}`:(t.title==='Dominator'?'<span class="wn">No Dominator yet</span>':'');
+  const body=`<small>${esc(t.desc)}</small>${!win&&later?`<small>${w?'No winner yet':'Winner revealed at the end of the league'}</small>`:''}`;
+  return `<button class="card ar2 ${open?'open':''}" aria-expanded="${open}" data-t="${esc(t.title)}" onclick="axT(this.dataset.t)"><span class="rw"><span class="ring">${svgS(AI[t.title]||'medal',28)}</span><span class="tx"><b>${esc(t.title)}</b>${sub}</span><span class="pill sp2">+${t.points}</span><span class="cv"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></span>${open?`<span class="bd2">${body}</span>`:''}</button>`}
 function tierB(s){const T=s.tiers||[],tot=T.reduce((a,b)=>a+b,0);if(!tot)return '';const top=T.indexOf(Math.max(...T));return `<div style="margin-top:12px;border-top:1px solid var(--bd);padding-top:10px;text-align:center"><small>Most played tier</small><br><b>Tier ${top+1}</b> <small>· ${Math.round(T[top]/tot*100)}% of plays</small><div class="tb" role="img" aria-label="Plays by tier">${T.map((n,i)=>`<i class="${i===top?'hi':''}" style="flex:${n};min-width:${n?0:3}px"></i>`).join('')}</div><div class="tl2">${T.map((n,i)=>`<span>T${i+1} ${Math.round(n/tot*100)}%</span>`).join('')}</div></div>`}
 function statsC(){const s=S.d.stats;if(!s)return '';return `<h2 class="sec">League stats</h2><div class="card"><div class="stats" style="grid-template-columns:1fr 1fr"><div><div class="big">${s.sessions}</div><small>sessions</small></div><div><div class="big">${s.plays}</div><small>games logged</small></div></div>${s.top.length?`<p style="text-align:center;margin:12px 0 0;border-top:1px solid var(--bd);padding-top:10px"><small>Most played</small><br><b>${esc(s.top.join(' & '))}</b> <small>· ${s.topN} plays</small></p>`:''}${tierB(s)}</div>`}
 function boardV(){
@@ -359,7 +356,7 @@ function sesV(){
   return `<div class="card"><h2>1 · Session date</h2><input type="date" max="${today()}" value="${s.date}" onchange="setSD(this.value)"></div>
   <div class="card"><h2>2 · Hosts</h2><small>You plus up to 5 more</small><div style="margin-top:8px">${d.players.map(x=>pk(s.hosts.includes(x),x,'tglH',x===p)).join('')}</div></div>
   <div class="card"><h2>3 · Attendees</h2><small>${pp(n)} · each host earns ${bn} bonus point${bn===1?'':'s'}</small><div style="margin-top:8px">${d.players.filter(x=>!s.hosts.includes(x)).map(x=>pk(s.attendees.includes(x),x,'tglA')).join('')}</div></div>
-  ${sbar(pp(n),`${s.hosts.length} host${s.hosts.length===1?'':'s'} · each earns ${bn} bonus point${bn===1?'':'s'}`,'Create session','saveSession()',1)}`}
+  ${sbar(pp(n),'','Create session','saveSession()',1)}`}
 function setSD(v){if(v>today()){flash('Sessions cannot be in the future');v=today()}S.s.date=v;render()}
 function tglH(n){const s=S.s;if(!s.hosts.includes(n)&&s.hosts.length>=6)return flash('Maximum 6 hosts');tog(s.hosts,n);s.attendees=s.attendees.filter(x=>x!==n);render()}
 function tglA(n){tog(S.s.attendees,n);render()}
@@ -496,7 +493,7 @@ async function saveEdit(){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.code&&S.d&&!S.busy&&Date.now()-S.d._t>30000)load()});
 applyPrefs();render();load();
 </script>
-<!-- BGL v9.2 add-on (replaces the earlier v8.9 add-on block entirely: delete the old block from its first comment line to its closing script tag, then paste this in the same place). Paste this whole block after the main script has closed and before the closing body tag. Never inside the existing script.
+<!-- BGL v9.3 add-on (replaces the earlier v8.9 add-on block entirely: delete the old block from its first comment line to its closing script tag, then paste this in the same place). Paste this whole block after the main script has closed and before the closing body tag. Never inside the existing script.
      It only adds code and cannot stop the app from loading: if anything in it fails, the app carries on as before.
      Also put backroom.jpg in the same folder as index.html. -->
 <style>
@@ -539,6 +536,7 @@ button[aria-label=Admin]{display:none}[data-rank],h1 img{cursor:pointer}.pl.sm b
 .tbg{min-width:32px;height:32px;padding:0 6px;border-radius:16px;border:1.5px solid var(--sec);background:color-mix(in srgb,var(--sec) 14%,transparent);color:var(--sec);font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center}.tbg.any{font-size:13px}
 details.card summary::after{content:"";flex:none;width:20px;height:20px;margin-left:auto;background:var(--mu);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .15s}
 details.card[open]>summary::after{transform:rotate(180deg)}
+details.card summary>:first-child{flex:1;min-width:0}details.card summary>small{white-space:nowrap;text-align:right;flex:none}details.card summary .pill{flex:none;white-space:nowrap;overflow-wrap:normal}
 @media(prefers-reduced-motion:reduce){details.card summary::after{transition:none}}
 nav button.on::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:28px;height:3px;border-radius:0 0 3px 3px;background:var(--ac)}
 .pk.on{font-weight:700}
@@ -546,9 +544,9 @@ nav button.on::before{content:"";position:absolute;top:0;left:50%;transform:tran
 .sbar>div{min-width:0}.sbar small{display:block}.sbar .b{flex:none;padding:8px 18px}
 .ebn{display:flex;gap:10px;align-items:flex-start}.ebn span{flex:1}
 #msg{bottom:calc(var(--navh) + 84px)}
-#gp,#ask{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:22;display:flex;align-items:flex-end;justify-content:center}
-#gp .sh{background:var(--card);border:1px solid var(--bd);border-radius:22px 22px 0 0;width:100%;max-width:720px;height:86vh;display:flex;flex-direction:column;padding:14px 14px calc(12px + env(safe-area-inset-bottom))}
-#gp .gpl{overflow-y:auto;flex:1;margin-top:6px}
+#gpick,#ask{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:22;display:flex;align-items:flex-end;justify-content:center}
+#gpick .sh{background:var(--card);border:1px solid var(--bd);border-radius:22px 22px 0 0;width:100%;max-width:720px;height:86vh;display:flex;flex-direction:column;padding:14px 14px calc(12px + env(safe-area-inset-bottom))}
+#gpick .gpl{overflow-y:auto;flex:1;margin-top:6px}
 .gph{display:flex;align-items:center;gap:10px;margin:12px 0 4px;font-weight:600}
 .gpr{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 10px;border:0;border-radius:10px;background:none;text-align:left}
 .gpr.on{background:var(--ac2);outline:1.5px solid var(--ac)}
@@ -561,7 +559,8 @@ nav button.on::before{content:"";position:absolute;top:0;left:50%;transform:tran
 .ring{width:52px;height:52px;border-radius:50%;border:1.5px solid var(--sec);background:color-mix(in srgb,var(--sec) 12%,transparent);color:var(--sec);display:grid;place-items:center;flex:none}.ring.lg{width:60px;height:60px}
 .pill.sp2{background:color-mix(in srgb,var(--sec) 16%,transparent);color:var(--sec);font-size:13px;font-weight:700}
 .cv{display:flex;color:var(--mu);transition:transform .15s}.cv svg{width:20px;height:20px}.ar2.open .cv{transform:rotate(180deg)}
-.bd2{display:block;margin-top:10px;padding-top:10px;border-top:1px solid var(--bd)}.bd2 .dsc{font-size:14px}
+.bd2{display:block;margin-top:2px;padding:0 0 2px 66px}.bd2 small{display:block;font-size:14px}.bd2 small+small{margin-top:6px}
+.tx .wn{display:block;font-size:14px;color:var(--tx)}.rw .pill.sp2{min-width:38px;text-align:center}
 </style>
 <script>
 try{(function(){
@@ -687,7 +686,7 @@ prefV=function(){const th=localStorage.getItem('bgl_th')||'system',ac=localStora
  const sws=[['sage','Sage','#2f5d50'],['blue','Cornflower','#35618f'],['terracotta','Terracotta','#9c4a2f'],['plum','Plum','#6a4c7d']].map(x=>`<button aria-label="${x[1]}" aria-pressed="${ac===x[0]}" style="width:28px;height:28px;min-height:28px;border-radius:50%;border:2px solid var(--card);background:${x[2]};padding:0;${ac===x[0]?'box-shadow:0 0 0 2px var(--tx)':''}" onclick="setPref('bgl_ac','${x[0]}')"></button>`).join('');
  const dws=DICE.map((x,i)=>`<button aria-label="${x[0]}" aria-pressed="${DCI()===i}" style="width:28px;height:28px;min-height:28px;border-radius:50%;border:2px solid var(--card);background:${x[1]};padding:0;box-shadow:inset 0 0 0 3px ${x[2]}${DCI()===i?',0 0 0 2px var(--tx)':''}" onclick="setDice(${i})"></button>`).join(''),secs=secSwatches();
  return `<div class="card" style="padding:10px 14px 2px"><small style="letter-spacing:.08em;text-transform:uppercase">Appearance</small>`+
-  prow('Mode',mode)+prow('Primary colour',`<span class="row" style="gap:10px;flex-wrap:nowrap">${sws}</span>`)+prow('Secondary colour<br><small>Matches your primary</small>',`<span class="row" style="gap:10px;flex-wrap:nowrap">${secs}</span>`)+prow('Dice colour<br><small>Only used for the d20</small>',`<span class="row" style="gap:10px;flex-wrap:nowrap">${dws}</span>`)+prow('Flourish',sw(fl(),`setFl('${fl()?'off':'on'}')`),1)+`</div><div class="card" style="padding:10px 14px 2px"><small style="letter-spacing:.08em;text-transform:uppercase">Audio and feedback</small>`+prow('Sound',sw(SND(),`setSnd('${SND()?'off':'on'}')`))+prow('Vibration',sw(VIB(),`setVib('${VIB()?'off':'on'}')`),1)+`</div>`+
+  prow('Mode',mode)+prow('Primary colour',`<span class="row" style="gap:10px;flex-wrap:nowrap">${sws}</span>`)+prow('Secondary colour',`<span class="row" style="gap:10px;flex-wrap:nowrap">${secs}</span>`)+prow('Dice colour',`<span class="row" style="gap:10px;flex-wrap:nowrap">${dws}</span>`)+prow('Flourish',sw(fl(),`setFl('${fl()?'off':'on'}')`),1)+`</div><div class="card" style="padding:10px 14px 2px"><small style="letter-spacing:.08em;text-transform:uppercase">Audio and feedback</small>`+prow('Sound',sw(SND(),`setSnd('${SND()?'off':'on'}')`))+prow('Vibration',sw(VIB(),`setVib('${VIB()?'off':'on'}')`),1)+`</div>`+
   (S.player?`<div class="card"><h2>Player</h2><p style="margin:0 0 10px">Playing as <b>${esc(S.player)}</b></p><button class="b w" onclick="S.player='';localStorage.removeItem('bgl_p');S.rules=false;render()">Change player</button></div>`:'')};
 window.setFl=v=>{localStorage.setItem('bgl_fl',v);render()};
 window.setSnd=v=>{localStorage.setItem('bgl_snd',v);render()};
@@ -723,8 +722,8 @@ const AV0=adminV;adminV=function(){
  return back+AV0()};
 /* ---------- Admin: finale + replay ---------- */
 const A0=aAwards;aAwards=function(){const on=S.d.finaleOn;
- return det('fin',false,`<span><b>End of league</b></span><span class="pill ${on?'':'warn'}">${on?'Announced':'Not announced'}</span>`,`<p class="mu" style="margin-top:0">Shows every player a one-time pop-up with their final rank. The top 3 get a gold, silver or bronze trophy. Reveal accolades first if you want them counted in the final ranks.</p>`+(on?`<button class="b w" onclick="finale(false)">Hide announcement</button>`:`<button class="b danger w" onclick="finale(true)">Announce end of league</button>`))+
- det('rep',false,'<span><b>Replay pop-ups</b></span>',`<p class="mu" style="margin-top:0">Players see each achievement pop-up once. This lets them see them again, for everyone or for one player.</p><select id="rpp" class="w" style="margin-bottom:8px"><option value="">Everyone</option>${AN(S.d).map(n=>`<option>${esc(n)}</option>`).join('')}</select><button class="b w" onclick="replay()">Replay pop-ups</button>`)+A0()};
+ return A0()+det('rep',false,'<span><b>Replay pop-ups</b></span>',`<p class="mu" style="margin-top:0">Players see each achievement pop-up once. This lets them see them again, for everyone or for one player.</p><select id="rpp" class="w" style="margin-bottom:8px"><option value="">Everyone</option>${AN(S.d).map(n=>`<option>${esc(n)}</option>`).join('')}</select><button class="b w" onclick="replay()">Replay pop-ups</button>`)+
+ det('fin',false,`<span><b>End of league</b></span><span class="pill ${on?'':'warn'}">${on?'Announced':'Not announced'}</span>`,`<p class="mu" style="margin-top:0">Shows every player a one-time pop-up with their final rank. The top 3 get a gold, silver or bronze trophy. Reveal accolades first if you want them counted in the final ranks.</p>`+(on?`<button class="b w" onclick="finale(false)">Hide announcement</button>`:`<button class="b danger w" onclick="finale(true)">Announce end of league</button>`))};
 window.finale=on=>{ask(on?'Announce the end of the league to all players now?':'Hide the announcement again?',{ok:on?'Announce':'Hide'}).then(y=>{if(y)act('setFinale',{on:on})})};
 window.replay=()=>{const p=val('rpp');ask(p?'Replay all pop-ups for '+p+'?':'Replay all pop-ups for everyone?',{ok:'Replay'}).then(y=>{if(y)act('resetSeen',{player:p}).then(r=>{if(r&&r.ok)LOC.clear()})})};
 /* ---------- Doors: tap your rank = Backroom; press and hold ? = admin unlock; tap the BGL icon = d20 ---------- */
